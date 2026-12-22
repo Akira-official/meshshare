@@ -11,7 +11,7 @@
 ![Server: Windows 10 / 11](https://img.shields.io/badge/Server-Windows_10_%2F_11-0078D4)
 ![Clients: any browser](https://img.shields.io/badge/Clients-any_browser-34A853)
 
-[Get started](#get-started) · [Features](#features) · [Security](#security) · [Full guide](docs/GUIDE.md) · [Contribute](CONTRIBUTING.md)
+[Get started](#get-started) · [Features](#features) · [Security](#security) · [Full guide](docs/GUIDE.md) · [Report a problem](https://github.com/Akira-official/meshshare/issues/new/choose)
 
 </div>
 
@@ -135,7 +135,8 @@ Found a vulnerability? Please [report it privately](SECURITY.md).
 - Comments on files
 - A signed installer and public update feed
 
-[Issues](https://github.com/Akira-official/meshshare/issues) and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Something wrong, or an idea? [Open an issue](https://github.com/Akira-official/meshshare/issues/new/choose). Mesh Share
+doesn't take pull requests, but you're free to fork it. [More on this](CONTRIBUTING.md).
 
 ## License
 

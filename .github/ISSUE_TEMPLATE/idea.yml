@@ -1,0 +1,10 @@
+name: An idea
+description: Something Mesh Share should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do
+      description: The goal matters more than the exact button.
+    validations: { required: true }

@@ -1,21 +1,27 @@
 # Contributing
 
-Thanks for helping. Bug reports, fixes, translations and documentation are all welcome.
+The best way to help is to [open an issue](https://github.com/Akira-official/meshshare/issues/new/choose).
 
-## Report a bug
+- **Something is wrong?** Say what you did, what you expected and what happened instead.
+- **Have an idea?** Describe what you're trying to do.
+- **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) explains.
 
-Open an issue with the version, what you did, what happened and what you expected. Server logs are in
-`C:\ProgramData\MeshShare\logs`. Remove names, addresses and file names you don't want public.
+The maintainer reads the issues, decides what to fix or add, and makes the changes. Not everything will
+be taken on.
 
-For security problems, follow [SECURITY.md](SECURITY.md) instead.
+## Pull requests
 
-## Set up
+Mesh Share doesn't take pull requests. If you've found the cause of a bug, or a fix for it, describe it
+in the issue.
 
-Follow [Run it from source](README.md#run-it-from-source). Data from a development run goes in `data/`, which git ignores.
+You're free to fork Mesh Share and change your copy under the [Apache License 2.0](LICENSE).
 
-## Before you open a pull request
+## Working on your own copy
 
-For a large change, open an issue first so we can agree on the approach.
+Follow [Run it from source](README.md#run-it-from-source). Data from a development run goes in `data/`,
+which git ignores.
+
+These are the checks that run on every change:
 
 ```powershell
 # Server
@@ -31,9 +37,8 @@ pnpm --filter=@meshshare/web lint
 pnpm --filter=@meshshare/desktop test
 ```
 
-- Add a test for server changes, especially anything involving permissions.
+Worth knowing:
+
 - Check permissions on the server. Hiding a button is not protection.
 - The interface runs over plain HTTP, so browser features limited to HTTPS (`crypto.randomUUID`, `navigator.clipboard`) don't work. Use the helpers in `apps/web/src/lib/utils.ts`.
 - New database columns on existing tables must be added in `apps/server/app/db/bootstrap.py`, or upgrades will break.
-
-By contributing, you agree that your work is licensed under the [Apache License 2.0](LICENSE).
