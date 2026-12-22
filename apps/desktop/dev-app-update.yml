@@ -1,0 +1,6 @@
+# Used only in development (autoUpdater.forceDevUpdateConfig) so the update flow can be
+# exercised locally. For a no-server demo, run with MESHSHARE_SIMULATE_UPDATE=1 instead,
+# which drives the "Update available" banner without contacting any feed.
+provider: generic
+url: https://releases.meshshare.local/updates/win
+channel: latest

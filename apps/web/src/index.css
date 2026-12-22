@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Dark-first design tokens. Light mode is provided for completeness but the product
+ * defaults to dark, matching the Windows 11 / Linear / Discord aesthetic in the spec.
+ */
+@layer base {
+  :root {
+    /* Checkboxes, selects and scrollbars follow the app's theme, not the one Windows uses. */
+    color-scheme: dark;
+    --background: 222 24% 5%;
+    --foreground: 210 20% 98%;
+
+    --card: 222 22% 8%;
+    --card-foreground: 210 20% 98%;
+
+    --popover: 222 22% 8%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 210 20% 98%;
+
+    --secondary: 222 18% 14%;
+    --secondary-foreground: 210 20% 98%;
+
+    --muted: 222 18% 14%;
+    --muted-foreground: 215 18% 67%;
+
+    --accent: 222 18% 16%;
+    --accent-foreground: 210 20% 98%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 20% 98%;
+
+    --warning: 38 95% 54%;
+    --success: 142 71% 45%;
+    --success-foreground: 210 20% 98%;
+
+    --border: 222 16% 18%;
+    --input: 222 16% 18%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.75rem;
+  }
+
+  .light {
+    color-scheme: light;
+    --background: 220 20% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 28% 93%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 215 28% 93%;
+    --muted-foreground: 215 19% 38%;
+    --accent: 215 28% 92%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 32 95% 40%;
+    --success: 142 72% 32%;
+    --success-foreground: 0 0% 100%;
+    --border: 214 24% 86%;
+    --input: 214 24% 80%;
+    --ring: 221 83% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  /* Desktop app: prevent text selection acting like a native document. */
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+}
+
+/* Slim, modern scrollbars to match the dark UI. */
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

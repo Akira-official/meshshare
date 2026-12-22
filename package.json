@@ -1,0 +1,29 @@
+{
+  "name": "meshshare",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Mesh Share — self-hosted, local-first file sharing for organizations. Made by Vyoma Group.",
+  "author": "Vyoma Group",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm run --parallel --filter=@meshshare/web --filter=@meshshare/desktop dev",
+    "dev:web": "pnpm --filter=@meshshare/web dev",
+    "dev:desktop": "pnpm --filter=@meshshare/desktop dev",
+    "dev:server": "uv run --project apps/server meshshare-server",
+    "build:web": "pnpm --filter=@meshshare/web build",
+    "build:desktop": "pnpm --filter=@meshshare/desktop build",
+    "build": "pnpm run build:web && pnpm run build:desktop",
+    "package": "pnpm run build:web && pnpm --filter=@meshshare/desktop package",
+    "lint": "pnpm --recursive run lint",
+    "typecheck": "pnpm --recursive run typecheck",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,json,css,md}\" \"packages/**/*.ts\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}

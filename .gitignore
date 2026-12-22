@@ -1,0 +1,60 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ── Build output ──────────────────────────────────────────────
+dist/
+build/
+out/
+release/
+*.tsbuildinfo
+apps/web/dist/
+apps/desktop/dist/
+apps/desktop/out/
+apps/desktop/release/
+
+# ── Runtime data (never commit user data) ─────────────────────
+# Anchored: the source has its own folders called "logs" and "storage".
+/data/
+/apps/server/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+
+# ── Secrets / local env ───────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Editors / OS ──────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Local update test (installers) ────────────────────────────
+update-test/
+
+# ── Generated knowledge graphs ────────────────────────────────
+graphify-out/
+
+# ── First-run secrets ─────────────────────────────────────────
+INITIAL_ADMIN.txt
+APP_LOCK_RECOVERY.txt
+applock.json

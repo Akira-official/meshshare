@@ -1,0 +1,46 @@
+appId: com.vyomagroup.meshshare
+productName: Mesh Share
+copyright: Copyright © Vyoma Group
+
+directories:
+  output: release
+  buildResources: build
+
+# Only the compiled main/preload go into the asar; the renderer and backend are resources.
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+
+# Bundled alongside the app (NOT in the asar):
+#   server/  -> the PyInstaller-frozen FastAPI backend + the built React app under server/web
+extraResources:
+  - from: ../server/dist/meshshare-server
+    to: server
+    filter: ["**/*"]
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-Setup-${version}.${ext}
+  icon: installer/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: true # server host app: install for all users
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Mesh Share
+  include: installer/installer.nsh
+
+# Auto-update feed. electron-updater reads latest.yml from here to detect newer versions.
+# NOTE: currently set to a LOCAL TEST feed (http://127.0.0.1:8123) so you can verify the whole
+# update pipeline on one PC with scripts/serve-updates.ps1. For production, change this to
+# your own HTTPS release server (or a GitHub Releases repo).
+publish:
+  - provider: generic
+    url: http://127.0.0.1:8123
+    channel: latest
