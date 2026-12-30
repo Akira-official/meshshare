@@ -699,7 +699,7 @@ APP_LOCK_RECOVERY.txt     # first-run recovery codes (store safely, then delete)
 
 ## 16. Testing
 
-The backend has a real pytest suite (**0 tests**) covering auth, two-factor authentication,
+The backend has a real pytest suite (**144 tests**) covering auth, two-factor authentication,
 RBAC/admin, the file manager, device authorization (incl. the open-network toggle), logs,
 monitoring, backup + restore, the backup scheduler, the mirror drive, share links, and
 WebSocket notifications.
@@ -728,7 +728,7 @@ pnpm typecheck
 
 ## 17. What's verified vs. manual
 
-- ✅ **Backend** — 0 automated tests, all passing; `ruff` and strict `mypy` clean.
+- ✅ **Backend** — 144 automated tests, all passing; `ruff` and strict `mypy` clean.
 - ✅ **App lock** — 42 automated checks against the real module (`npm test` in `apps/desktop`).
 - ✅ **Web UI** — type-checks and production-builds cleanly (code-split routes).
 - ✅ **Desktop shell** — type-checks and bundles (electron-vite) cleanly.
