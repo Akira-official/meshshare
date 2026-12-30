@@ -8,6 +8,8 @@ export interface FolderNode {
   is_hidden: boolean;
   is_read_only: boolean;
   is_restricted: boolean;
+  /** A drive shared straight from the server PC; its contents come from features/drives. */
+  is_drive: boolean;
   created_at: string;
   updated_at: string;
   my_permissions: string[];

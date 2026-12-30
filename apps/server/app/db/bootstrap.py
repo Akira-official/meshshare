@@ -33,6 +33,7 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
     "folders": {
         "original_name": "VARCHAR(255)",
         "is_restricted": "BOOLEAN NOT NULL DEFAULT 0",
+        "external_path": "VARCHAR(1024)",
     },
     "files": {"original_name": "VARCHAR(255)"},
 }

@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { DrivePage } from "@/features/drives/DrivePage";
 import { FilesPage } from "@/features/files/FilesPage";
 import { PublicSharePage } from "@/features/share/PublicSharePage";
 
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/files" element={<FilesPage />} />
             <Route path="/files/:folderId" element={<FilesPage />} />
+            <Route path="/drives/:driveId" element={<DrivePage />} />
             <Route element={<LazyPages />}>
               <Route path="/users" element={<UsersPage />} />
               <Route path="/roles" element={<RolesPage />} />

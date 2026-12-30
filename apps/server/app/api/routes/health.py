@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import time
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app import __version__
+from app.api.deps import CurrentUser, require_loopback
+from app.core import activity
 
 router = APIRouter(tags=["system"])
 
@@ -33,3 +35,16 @@ def health() -> HealthResponse:
         version=__version__,
         uptime_seconds=round(time.monotonic() - _STARTED_AT, 3),
     )
+
+
+class TransfersResponse(BaseModel):
+    active: bool
+    running: int
+
+
+@router.get(
+    "/transfers", response_model=TransfersResponse, dependencies=[Depends(require_loopback)]
+)
+def transfers(_user: CurrentUser) -> TransfersResponse:
+    """Whether files are moving right now. The app checks before it restarts to update."""
+    return TransfersResponse(active=activity.is_transferring(), running=activity.running())

@@ -102,7 +102,14 @@ export function DashboardPage() {
           )}
         </div>
       </div>
-      {preview && <FilePreview file={preview} onClose={() => setPreview(null)} />}
+      {preview && (
+        <FilePreview
+          file={preview}
+          previewUrl={filesApi.previewUrl(preview.id)}
+          downloadUrl={filesApi.downloadUrl(preview.id)}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function MoveDialog({
   const moving = new Set(entries.map(keyOf));
   const onlyFolders = entries.every((e) => e.kind === "folder");
   const crumbs = listing.data?.breadcrumbs ?? [];
-  const folders = (listing.data?.folders ?? []).filter((f) => !moving.has(`folder-${f.id}`));
+  const folders = (listing.data?.folders ?? []).filter((f) => !f.is_drive && !moving.has(`folder-${f.id}`));
   const allowed = target !== from && (target !== null || onlyFolders);
   const what = entries.length === 1 ? `“${entries[0]?.name}”` : `${entries.length} items`;
 

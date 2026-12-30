@@ -28,6 +28,7 @@ from app.api.gzip import CompressibleGZipMiddleware
 from app.api.middleware import SecurityHeadersMiddleware
 from app.api.router import api_router
 from app.api.routes import ws as ws_routes
+from app.core.activity import TransferCounter
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.security import ServerBusyError
@@ -141,6 +142,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-MeshShare-Device"],
     )
+
+    app.add_middleware(TransferCounter)
 
     app.add_exception_handler(ServerBusyError, _server_busy)
     app.include_router(api_router, prefix="/api")

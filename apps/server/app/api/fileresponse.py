@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import anyio
 from fastapi import Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
+from starlette.types import Send
 
 # Types a browser would *execute* in our origin. Uploaded content is untrusted, so previews of
 # these are shown as source text; anything can still be downloaded as-is.
@@ -27,6 +29,23 @@ class StreamingFileResponse(FileResponse):
     """Starlette reads 64 KiB per hop to the thread pool; 1 MiB means far fewer round trips."""
 
     chunk_size = 1024 * 1024
+
+    async def _handle_simple(self, send: Send, send_header_only: bool, send_pathsend: bool) -> None:
+        """Send exactly the length announced, even if the file is growing (a recording, a log)."""
+        size = int(self.headers["content-length"])
+        if send_header_only or size == 0:
+            await super()._handle_simple(send, True, send_pathsend)
+            return
+        await send(
+            {"type": "http.response.start", "status": self.status_code, "headers": self.raw_headers}
+        )
+        async with await anyio.open_file(self.path, mode="rb") as file:
+            while size > 0:
+                chunk = await file.read(min(self.chunk_size, size))
+                if not chunk:
+                    raise RuntimeError("File shrank while it was being sent")
+                size -= len(chunk)
+                await send({"type": "http.response.body", "body": chunk, "more_body": size > 0})
 
 
 def file_response(

@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/http";
 import { useDesktopBridge, useUpdateState } from "@/hooks/useDesktop";
 import { formatBytes } from "@/lib/utils";
 
@@ -10,6 +12,29 @@ import { formatBytes } from "@/lib/utils";
 export function UpdateBanner() {
   const bridge = useDesktopBridge();
   const state = useUpdateState();
+
+  const [waiting, setWaiting] = useState(false);
+
+  // Installing restarts the server. Hold it until nobody is in the middle of a transfer.
+  useEffect(() => {
+    if (!waiting || !bridge) return;
+    let stopped = false;
+    let timer: number | undefined;
+    const check = async () => {
+      const busy = await apiFetch<{ active: boolean }>("/transfers").then(
+        (t) => t.active,
+        () => true, // can't tell: keep waiting, "Install now" is still there
+      );
+      if (stopped) return;
+      if (busy) timer = window.setTimeout(() => void check(), 3000);
+      else bridge.quitAndInstall();
+    };
+    void check();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [waiting, bridge]);
 
   if (!bridge || !state) return null;
   const show = state.phase === "available" || state.phase === "downloading" || state.phase === "downloaded";
@@ -57,14 +82,23 @@ export function UpdateBanner() {
         {state.phase === "downloaded" && (
           <>
             <span className="flex-1">
-              <span className="font-medium">Update ready.</span>
-              <span className="text-muted-foreground"> Restart to install v{state.availableVersion}.</span>
+              <span className="font-medium">{waiting ? "Waiting for transfers to finish." : "Update ready."}</span>
+              <span className="text-muted-foreground">
+                {waiting
+                  ? " Mesh Share restarts by itself when nobody is uploading or downloading."
+                  : ` Restart to install v${state.availableVersion}.`}
+              </span>
             </span>
+            {waiting && (
+              <button onClick={() => setWaiting(false)} className="rounded-lg px-3 py-1.5 font-medium hover:bg-primary/10">
+                Not now
+              </button>
+            )}
             <button
-              onClick={() => bridge.quitAndInstall()}
+              onClick={() => (waiting ? bridge.quitAndInstall() : setWaiting(true))}
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground transition hover:opacity-90"
             >
-              <RefreshCw className="h-3.5 w-3.5" /> Restart & install
+              <RefreshCw className="h-3.5 w-3.5" /> {waiting ? "Install now" : "Restart & install"}
             </button>
           </>
         )}

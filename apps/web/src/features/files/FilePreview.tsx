@@ -3,7 +3,6 @@ import { Download, FileQuestion, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { filesApi, type FileNode } from "./api";
 
 type Kind = "image" | "video" | "audio" | "pdf" | "text" | "none";
 
@@ -12,7 +11,7 @@ const TEXT_EXT = new Set([
   "tsx", "jsx", "py", "css", "html", "sql", "sh", "c", "cpp", "java", "go", "rs",
 ]);
 
-function kindOf(file: FileNode): Kind {
+function kindOf(file: Previewable): Kind {
   const ext = file.extension.toLowerCase();
   const mime = file.mime_type.toLowerCase();
   if (mime.startsWith("image/")) return "image";
@@ -23,9 +22,24 @@ function kindOf(file: FileNode): Kind {
   return "none";
 }
 
-export function FilePreview({ file, onClose }: { file: FileNode; onClose: () => void }) {
+export interface Previewable {
+  name: string;
+  extension: string;
+  mime_type: string;
+}
+
+export function FilePreview({
+  file,
+  previewUrl: url,
+  downloadUrl,
+  onClose,
+}: {
+  file: Previewable;
+  previewUrl: string;
+  downloadUrl: string;
+  onClose: () => void;
+}) {
   const kind = kindOf(file);
-  const url = filesApi.previewUrl(file.id);
 
   return (
     <Modal
@@ -34,7 +48,7 @@ export function FilePreview({ file, onClose }: { file: FileNode; onClose: () => 
       onClose={onClose}
       title={file.name}
       footer={
-        <a href={filesApi.downloadUrl(file.id)} download>
+        <a href={downloadUrl} download>
           <Button variant="secondary">
             <Download className="h-4 w-4" /> Download
           </Button>
@@ -46,7 +60,7 @@ export function FilePreview({ file, onClose }: { file: FileNode; onClose: () => 
         {kind === "video" && <VideoPreview src={url} className="max-h-[60vh] w-full rounded-lg" />}
         {kind === "audio" && <audio src={url} controls className="w-full" />}
         {kind === "pdf" && <iframe src={url} title={file.name} className="h-[60vh] w-full rounded-lg border" />}
-        {kind === "text" && <TextPreview fileId={file.id} />}
+        {kind === "text" && <TextPreview url={url} />}
         {kind === "none" && (
           <div className="text-center text-muted-foreground">
             <FileQuestion className="mx-auto mb-2 h-10 w-10" />
@@ -72,12 +86,12 @@ function VideoPreview({ src, className }: { src: string; className: string }) {
   return <video src={src} controls autoPlay preload="metadata" onError={() => setFailed(true)} className={className} />;
 }
 
-function TextPreview({ fileId }: { fileId: number }) {
+function TextPreview({ url }: { url: string }) {
   const text = useQuery({
-    queryKey: ["preview-text", fileId],
+    queryKey: ["preview-text", url],
     queryFn: async () => {
       // Only fetch the part that will be shown; a log file can be gigabytes.
-      const res = await fetch(filesApi.previewUrl(fileId), {
+      const res = await fetch(url, {
         credentials: "include",
         headers: { Range: "bytes=0-200000" },
       });

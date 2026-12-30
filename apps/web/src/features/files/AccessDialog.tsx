@@ -113,7 +113,7 @@ function AccessForm({ folder, access, onClose }: { folder: FolderNode; access: F
                     className="h-8 rounded-lg border border-input bg-secondary px-2 text-sm"
                   >
                     <option value="view">View and download</option>
-                    <option value="edit">Can change files</option>
+                    {!folder.is_drive && <option value="edit">Can change files</option>}
                   </select>
                   <button
                     onClick={() => setGrants((list) => list.filter((g) => keyOf(g) !== keyOf(grant)))}

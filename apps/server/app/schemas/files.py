@@ -34,6 +34,7 @@ class FolderOut(BaseModel):
     is_hidden: bool
     is_read_only: bool
     is_restricted: bool
+    is_drive: bool  # a drive shared in place; browse it through /drives
     created_at: datetime
     updated_at: datetime
     # The requesting user's effective permissions on this folder (for UI gating).
@@ -49,6 +50,7 @@ class FolderOut(BaseModel):
             is_hidden=folder.is_hidden,
             is_read_only=folder.is_read_only,
             is_restricted=folder.is_restricted or bool(folder.permissions),
+            is_drive=folder.external_path is not None,
             created_at=folder.created_at,
             updated_at=folder.updated_at,
             my_permissions=my_permissions or [],

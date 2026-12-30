@@ -51,6 +51,9 @@ class Folder(Base, TimestampMixin):
     allowed_extensions: Mapped[str] = mapped_column(String(512), default="", nullable=False)
     upload_limit_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     storage_quota_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    # Set on a drive shared in place: the real folder on the server PC. Such a row has no child
+    # rows; see ``drive_service``.
+    external_path: Mapped[str | None] = mapped_column(String(1024), nullable=True)
 
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)
     # While trashed, ``name`` holds a unique placeholder so the real name can be reused.

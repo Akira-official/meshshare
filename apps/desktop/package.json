@@ -1,6 +1,6 @@
 {
   "name": "@meshshare/desktop",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Mesh Share desktop host — Electron shell that runs the server and auto-updates.",

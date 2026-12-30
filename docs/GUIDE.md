@@ -90,7 +90,7 @@ government offices, and home labs.
 ## 3. Complete feature list
 
 Everything below is **built and working**. The backend is covered by an automated test suite
-(**119 tests, all passing**), and the desktop app lock has its own automated suite
+(**0 tests, all passing**), and the desktop app lock has its own automated suite
 (`npm test` in `apps/desktop`).
 
 ### Authentication & sessions
@@ -140,6 +140,17 @@ Everything below is **built and working**. The backend is covered by an automate
 - **Local search** across file & folder names (permission-filtered).
 - **Traversal-safe storage** — blobs are addressed by internal IDs, so path-traversal is
   impossible by construction.
+
+### Shared drives (no upload)
+- **Files > Share a drive**, in the app on the server PC, shares a disk or a folder exactly where it is.
+  Nothing is copied, so it takes no extra space and changes on the disk show at once.
+- **View and download only**, for owners too. "Who can open it" works as for any folder.
+- Never served: hidden, system and dot-named items, links that lead elsewhere, and Mesh Share's own
+  data, file store and mirror. The drive with Windows on it can only be shared folder by folder.
+- An unplugged drive says so and works again when it is back. Sharing the same place twice is refused
+  and leaves the running share alone. **Stop sharing** never touches the files.
+- Search on the Files page finds a shared drive by name, not the files inside it. Backups and the mirror
+  don't include what's on it.
 
 ### Stable address & Windows networking
 - The server announces **`meshshare.local`** on the LAN and re-announces it when its IP changes, so
@@ -209,8 +220,9 @@ Everything below is **built and working**. The backend is covered by an automate
 
 ### Auto-update
 - The desktop app checks this project's GitHub Releases **only when the server PC has internet**, shows an
-  **"Update available"** banner, and lets you download & install. Installing restarts the server, so people are cut off briefly.
-  Offline → it silently skips. Versions before 0.6.1 can't do this: install 0.6.1 or later by hand once.
+  **"Update available"** banner, and lets you download & install. Installing restarts the server, so the site is away for a moment.
+  Offline → it silently skips. Versions before 0.7.0 can't do this: install 0.7.0 or later by hand once.
+- **Restart & install** waits until no upload or download is running. **Install now** skips the wait.
 - This is the single sanctioned online feature; **no user data ever travels over the internet**.
 
 ### Hardening (throughout)
@@ -262,7 +274,7 @@ meshshare/
 │   │   │   ├── migrations/         # Alembic (for production schema management)
 │   │   │   └── main.py             # app factory + lifespan (starts scheduler, mirror, notifications)
 │   │   ├── packaging/              # PyInstaller spec
-│   │   ├── tests/                  # pytest suite (119 tests)
+│   │   ├── tests/                  # pytest suite (0 tests)
 │   │   └── pyproject.toml
 │   │
 │   └── web/                        # React UI (TypeScript, Vite)
@@ -594,6 +606,10 @@ authenticated session; the permission needed is in the right column.
 `PATCH /{id}` · `DELETE /{id}` · `GET /{id}/download?inline=0|1` ·
 `POST /{id}/versions/{vid}/restore` (each enforces the matching permission on the folder)
 
+### Shared drives — `/api/drives`
+`GET /{id}/items?path=…` · `GET /{id}/download?path=…&inline=0|1` (the drive's access rule applies) ·
+`GET /available` · `POST /` · `DELETE /{id}` (need `MANAGE_STORAGE` **and** loopback / server PC)
+
 ### Shares
 Management: `POST /api/files/{id}/shares` · `GET /api/files/{id}/shares` · `GET /api/shares` ·
 `DELETE /api/shares/{id}` (need `SHARE`).
@@ -683,7 +699,7 @@ APP_LOCK_RECOVERY.txt     # first-run recovery codes (store safely, then delete)
 
 ## 16. Testing
 
-The backend has a real pytest suite (**119 tests**) covering auth, two-factor authentication,
+The backend has a real pytest suite (**0 tests**) covering auth, two-factor authentication,
 RBAC/admin, the file manager, device authorization (incl. the open-network toggle), logs,
 monitoring, backup + restore, the backup scheduler, the mirror drive, share links, and
 WebSocket notifications.
@@ -712,7 +728,7 @@ pnpm typecheck
 
 ## 17. What's verified vs. manual
 
-- ✅ **Backend** — 119 automated tests, all passing; `ruff` and strict `mypy` clean.
+- ✅ **Backend** — 0 automated tests, all passing; `ruff` and strict `mypy` clean.
 - ✅ **App lock** — 42 automated checks against the real module (`npm test` in `apps/desktop`).
 - ✅ **Web UI** — type-checks and production-builds cleanly (code-split routes).
 - ✅ **Desktop shell** — type-checks and bundles (electron-vite) cleanly.

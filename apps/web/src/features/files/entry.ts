@@ -11,15 +11,18 @@ export interface Sort {
   descending: boolean;
 }
 
+export const isDrive = (e: Entry) => e.kind === "folder" && e.node.is_drive;
+
 export const keyOf = (e: Entry) => `${e.kind}-${e.id}`;
 
 // Natural order, so "Clip 2" comes before "Clip 10".
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
+export const byName = (a: { name: string }, b: { name: string }) => collator.compare(a.name, b.name);
+
 /** Folders first, then files, each in the chosen order. */
 export function toEntries(folders: FolderNode[], files: FileNode[], sort: Sort): Entry[] {
   const direction = sort.descending ? -1 : 1;
-  const byName = (a: Entry, b: Entry) => collator.compare(a.name, b.name);
   const compare = (a: Entry, b: Entry) => {
     let order = 0;
     if (sort.key === "modified") order = a.node.updated_at < b.node.updated_at ? -1 : a.node.updated_at > b.node.updated_at ? 1 : 0;

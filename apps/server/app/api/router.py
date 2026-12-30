@@ -9,6 +9,7 @@ from app.api.routes import (
     auth,
     backups,
     devices,
+    drives,
     files,
     health,
     logs,
@@ -30,6 +31,7 @@ api_router.include_router(users.router)
 api_router.include_router(roles.router)
 api_router.include_router(devices.router)
 api_router.include_router(files.router)
+api_router.include_router(drives.router)
 api_router.include_router(access.router)
 api_router.include_router(uploads.router)
 api_router.include_router(trash.router)

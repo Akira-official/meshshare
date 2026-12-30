@@ -33,6 +33,12 @@ Windows shared folders and the guest-account, permission and changed-IP problems
 - Preview video, audio, images, PDF and text in the browser.
 - File names work in any language.
 
+**Sharing a drive as it is**
+
+- Share a whole drive, or one folder on it, straight from the server PC. Nothing is uploaded or copied.
+- People browse, preview and download. They can't change or delete anything on it.
+- Hidden and system files stay private, and the drive with Windows on it can't be shared whole.
+
 **Staying connected**
 
 - One address, `meshshare.local`, that keeps working when the server's IP address changes.

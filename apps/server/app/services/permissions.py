@@ -9,7 +9,7 @@ Effective permissions on a folder combine three layers:
 3. **Folder flags**: ``is_read_only`` clamps to read permissions; ``is_hidden`` conceals a
    folder from users without an explicit grant.
 
-Administrators bypass all of this.
+Administrators bypass all of this, except that a drive shared in place is read-only for everyone.
 """
 
 from __future__ import annotations
@@ -37,7 +37,9 @@ def nearest_restricting(folder: Folder) -> Folder | None:
 def folder_access(user: User, folder: Folder) -> Permission:
     """Effective permissions the user holds on ``folder`` (``NONE`` = no access / hidden)."""
     if is_admin(user):
-        return Permission.all()
+        # A drive shared in place is never changed through Mesh Share, not even by an owner. This
+        # also keeps uploads and folders from being filed under it, where nobody would see them.
+        return READ_ONLY_PERMISSIONS if folder.external_path else Permission.all()
 
     restricting = nearest_restricting(folder)
     if restricting is None:
@@ -56,7 +58,7 @@ def folder_access(user: User, folder: Folder) -> Permission:
                 granted &= READ_ONLY_PERMISSIONS
             eff |= granted
 
-    if folder.is_read_only:
+    if folder.is_read_only or folder.external_path:
         eff &= READ_ONLY_PERMISSIONS
     if folder.is_hidden and restricting is None:
         # Hidden with no explicit grant anywhere in the chain -> invisible to this user.

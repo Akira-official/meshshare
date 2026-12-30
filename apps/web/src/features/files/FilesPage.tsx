@@ -6,6 +6,7 @@ import {
   FolderInput,
   FolderPlus,
   FolderUp,
+  HardDrive,
   Home,
   Loader2,
   Lock,
@@ -15,16 +16,19 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/confirm";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/page";
 import { useHasPermission } from "@/features/auth/useAuth";
+import { drivesApi } from "@/features/drives/api";
+import { ShareDriveDialog } from "@/features/drives/ShareDriveDialog";
 import { ShareDialog } from "@/features/share/ShareDialog";
 import { trashApi } from "@/features/trash/api";
 import { placeInFolders, readDrop, readInput, type PickedFile } from "@/features/uploads/dropped";
 import { enqueue } from "@/features/uploads/store";
+import { useDesktopBridge } from "@/hooks/useDesktop";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { toast, toastError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -46,6 +50,7 @@ export function FilesPage() {
   const folderInput = useRef<HTMLInputElement>(null);
 
   const [creating, setCreating] = useState(false);
+  const [sharingDrive, setSharingDrive] = useState(false);
   const [renaming, setRenaming] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry[] | null>(null);
   const [versionsFor, setVersionsFor] = useState<FileNode | null>(null);
@@ -90,6 +95,9 @@ export function FilesPage() {
   const canManageAccess = useHasPermission("MANAGE_PERMISSIONS");
   const canDownloadGlobal = useHasPermission("DOWNLOAD");
   const inFolder = folderId !== null;
+  // A drive is on the server PC, so sharing one is only offered in the app there.
+  const onServerPc = useDesktopBridge() !== null;
+  const canShareDrives = useHasPermission("MANAGE_STORAGE") && onServerPc;
   const canUpload = !searching && can("UPLOAD") && (inFolder || can("CREATE_FOLDER"));
 
   const refresh = () => {
@@ -190,7 +198,24 @@ export function FilesPage() {
   const open = (entry: Entry) => {
     if (entry.kind === "file") return setPreviewFile(entry.node);
     setSearchInput("");
-    navigate(`/files/${entry.id}`);
+    navigate(entry.node.is_drive ? `/drives/${entry.id}` : `/files/${entry.id}`);
+  };
+
+  const stopSharing = async (drive: FolderNode) => {
+    const ok = await confirm({
+      title: `Stop sharing “${drive.name}”?`,
+      message: "People won't be able to open it any more. The files stay on the drive.",
+      action: "Stop sharing",
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await drivesApi.stop(drive.id);
+      toast({ title: `Stopped sharing “${drive.name}”` });
+    } catch (err) {
+      toastError("Couldn't stop sharing", err);
+    }
+    refresh();
   };
 
   const shared = {
@@ -203,7 +228,10 @@ export function FilesPage() {
     onAccess: setAccessFor,
     onMove: setMoving,
     onDelete: (items: Entry[]) => void askDelete(items),
+    onStopSharing: canShareDrives ? (drive: FolderNode) => void stopSharing(drive) : undefined,
   };
+
+  if (listing.data?.folder?.is_drive && listing.data.folder.id === folderId) return <Navigate to={`/drives/${folderId}`} replace />;
 
   return (
     <DropZone enabled={canUpload} name={listing.data?.folder?.name} onDrop={(data) => void upload(readDrop(data))}>
@@ -253,6 +281,11 @@ export function FilesPage() {
         {!searching && can("CREATE_FOLDER") && (
           <Button variant="secondary" size="sm" onClick={() => setCreating(true)}>
             <FolderPlus className="h-4 w-4" /> New folder
+          </Button>
+        )}
+        {!searching && !inFolder && canShareDrives && (
+          <Button size="sm" onClick={() => setSharingDrive(true)}>
+            <HardDrive className="h-4 w-4" /> Share a drive
           </Button>
         )}
         {canUpload && (
@@ -320,7 +353,9 @@ export function FilesPage() {
             canUpload
               ? inFolder
                 ? "Drag files or whole folders here, or use the buttons above."
-                : "Create a folder to start sharing, or drag one here from your PC."
+                : canShareDrives
+                  ? "Share a drive straight from this PC, or create a folder to upload into."
+                  : "Create a folder to start sharing, or drag one here from your PC."
               : "Nothing has been shared here yet."
           }
         />
@@ -399,7 +434,25 @@ export function FilesPage() {
       {versionsFor && (
         <VersionsDialog file={versionsFor} onClose={() => setVersionsFor(null)} canRestore={can("RESTORE_VERSION")} />
       )}
-      {previewFile && <FilePreview file={previewFile} onClose={() => setPreviewFile(null)} />}
+      {previewFile && (
+        <FilePreview
+          file={previewFile}
+          previewUrl={filesApi.previewUrl(previewFile.id)}
+          downloadUrl={filesApi.downloadUrl(previewFile.id)}
+          onClose={() => setPreviewFile(null)}
+        />
+      )}
+      {sharingDrive && (
+        <ShareDriveDialog
+          onClose={() => setSharingDrive(false)}
+          onShared={(drive, choosePeople) => {
+            setSharingDrive(false);
+            refresh();
+            toast({ title: `“${drive.name}” is shared` });
+            if (choosePeople && canManageAccess) setAccessFor(drive);
+          }}
+        />
+      )}
       {shareFor && <ShareDialog file={shareFor} onClose={() => setShareFor(null)} />}
     </DropZone>
   );

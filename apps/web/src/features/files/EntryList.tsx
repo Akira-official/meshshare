@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowUp, Download, FolderInput, History, Lock, Pencil, Share2, Trash2, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleStop, Download, FolderInput, HardDrive, History, Lock, Pencil, Share2, Trash2, Users } from "lucide-react";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { cn, formatBytes, formatWhen } from "@/lib/utils";
 import { filesApi, type FileNode, type FolderNode } from "./api";
-import { keyOf, type Entry, type Sort, type SortKey } from "./entry";
+import { isDrive, keyOf, type Entry, type Sort, type SortKey } from "./entry";
 import { FileTypeIcon } from "./FileTypeIcon";
 
 export interface EntryAbilities {
@@ -29,13 +29,17 @@ interface Props {
   onAccess: (folder: FolderNode) => void;
   onMove: (entries: Entry[]) => void;
   onDelete: (entries: Entry[]) => void;
+  /** Set only where shared drives can be managed: the app on the server PC. */
+  onStopSharing?: (drive: FolderNode) => void;
 }
 
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[minmax(0,1fr)_6rem_10rem_5rem]";
 
 export function EntryList(props: Props) {
   const { entries, can, selection, sort, onSort } = props;
-  const all = entries.length > 0 && entries.every((e) => selection?.selected.has(keyOf(e)));
+  // Shared drives can't be moved or deleted, so they can't be selected either.
+  const selectable = entries.filter((e) => !isDrive(e));
+  const all = selectable.length > 0 && selectable.every((e) => selection?.selected.has(keyOf(e)));
 
   const toggle = (key: string) => {
     if (!selection) return;
@@ -45,6 +49,14 @@ export function EntryList(props: Props) {
   };
 
   const menuFor = (entry: Entry): MenuItem[] => {
+    if (entry.kind === "folder" && entry.node.is_drive) {
+      const { node } = entry;
+      const stop = props.onStopSharing;
+      return [
+        ...(can.manageAccess ? [{ label: "Who can open it", icon: Users, onSelect: () => props.onAccess(node) }] : []),
+        ...(stop ? [{ label: "Stop sharing", icon: CircleStop, destructive: true, onSelect: () => stop(node) }] : []),
+      ];
+    }
     const items: (MenuItem | false)[] = [
       entry.kind === "file" && can.share && { label: "Share", icon: Share2, onSelect: () => props.onShare(entry.node) },
       entry.kind === "file" && { label: "Version history", icon: History, onSelect: () => props.onVersions(entry.node) },
@@ -72,7 +84,7 @@ export function EntryList(props: Props) {
               aria-label="Select all"
               className="h-4 w-4 accent-primary"
               checked={all}
-              onChange={() => selection.onChange(all ? new Set() : new Set(entries.map(keyOf)))}
+              onChange={() => selection.onChange(all ? new Set() : new Set(selectable.map(keyOf)))}
             />
           )}
           <SortButton label="Name" column="name" sort={sort} onSort={onSort} />
@@ -100,6 +112,7 @@ export function EntryList(props: Props) {
                     aria-label={`Select ${entry.name}`}
                     className="h-4 w-4 shrink-0 accent-primary"
                     checked={selected}
+                    disabled={isDrive(entry)}
                     onChange={() => toggle(key)}
                   />
                 )}
@@ -107,7 +120,11 @@ export function EntryList(props: Props) {
                   className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => props.onOpen(entry)}
                 >
-                  <FileTypeIcon folder={!file} name={entry.name} />
+                  {isDrive(entry) ? (
+                    <HardDrive className="h-5 w-5 shrink-0 text-primary" aria-label="Shared drive" />
+                  ) : (
+                    <FileTypeIcon folder={!file} name={entry.name} />
+                  )}
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium" title={entry.name}>
