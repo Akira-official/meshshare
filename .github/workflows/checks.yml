@@ -38,3 +38,64 @@ jobs:
       - run: pnpm --filter=@meshshare/web lint
       - run: pnpm --filter=@meshshare/desktop test
       - run: pnpm build:web
+
+  # Builds a draft release for a version that isn't published yet. Publishing the draft is what
+  # sends it to installed copies. See "Releasing an update" in docs/GUIDE.md.
+  release:
+    needs: [server, app]
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version
+        id: version
+        shell: bash
+        run: |
+          version=$(node -p "require('./apps/desktop/package.json').version")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if [ "$(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "v$version is already published."
+            exit 0
+          fi
+          test "$(node -p "require('./package.json').version")" = "$version"
+          grep -qx "version = \"$version\"" <(tr -d '\r' < apps/server/pyproject.toml)
+          grep -qx "__version__ = \"$version\"" <(tr -d '\r' < apps/server/app/__init__.py)
+          test -f "docs/releases/v$version.md"
+          echo "build=true" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v5
+        if: steps.version.outputs.build
+      - uses: pnpm/action-setup@v4
+        if: steps.version.outputs.build
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.build
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Build the installer
+        if: steps.version.outputs.build
+        shell: pwsh
+        run: |
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) { exit 1 }
+          uv sync --locked --project apps/server
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/build-installer.ps1
+      - name: Create the draft release
+        if: steps.version.outputs.build
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          cd apps/desktop/release
+          installer="Mesh-Share-Setup-${TAG#v}.exe"
+          { cat "$GITHUB_WORKSPACE/docs/releases/$TAG.md"
+            printf '\nSHA-256 of the installer:\n`%s`\n' "$(sha256sum "$installer" | cut -d' ' -f1)"
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --yes; fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Mesh Share ${TAG#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$installer" "$installer.blockmap" latest.yml

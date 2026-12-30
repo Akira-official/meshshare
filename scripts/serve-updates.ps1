@@ -1,6 +1,10 @@
 # Serves the local update feed so an installed Mesh Share can find + download updates.
 #
-# This matches the TEST feed URL in apps/desktop/electron-builder.yml (http://127.0.0.1:8123).
+# Installed copies normally read GitHub Releases. To point one at this feed, replace the contents of
+# "C:\Program Files\Mesh Share\resources\app-update.yml" with:
+#   provider: generic
+#   url: http://127.0.0.1:8123
+#   updaterCacheDirName: meshshare-updater
 # Run this, leave it open, then launch the installed app — it will detect the newer version,
 # show "Update available", download, and install on restart.
 #

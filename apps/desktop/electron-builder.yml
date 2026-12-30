@@ -23,7 +23,8 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  artifactName: ${productName}-Setup-${version}.${ext}
+  # No spaces: GitHub renames files that have them, and the updater then gets a 404.
+  artifactName: Mesh-Share-Setup-${version}.${ext}
   icon: installer/icon.ico
 
 nsis:
@@ -36,11 +37,9 @@ nsis:
   shortcutName: Mesh Share
   include: installer/installer.nsh
 
-# Auto-update feed. electron-updater reads latest.yml from here to detect newer versions.
-# NOTE: currently set to a LOCAL TEST feed (http://127.0.0.1:8123) so you can verify the whole
-# update pipeline on one PC with scripts/serve-updates.ps1. For production, change this to
-# your own HTTPS release server (or a GitHub Releases repo).
+# Auto-update feed. Installed copies read latest.yml from the newest published GitHub release
+# (drafts and pre-releases are ignored). See "Releasing an update" in docs/GUIDE.md.
 publish:
-  - provider: generic
-    url: http://127.0.0.1:8123
-    channel: latest
+  - provider: github
+    owner: Akira-official
+    repo: meshshare

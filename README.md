@@ -133,7 +133,7 @@ Found a vulnerability? Please [report it privately](SECURITY.md).
 - HTTPS on the local network
 - Storage limits per person
 - Comments on files
-- A signed installer and public update feed
+- A signed installer
 
 Something wrong, or an idea? [Open an issue](https://github.com/Akira-official/meshshare/issues/new/choose). Mesh Share
 doesn't take pull requests, but you're free to fork it. [More on this](CONTRIBUTING.md).

@@ -7,9 +7,7 @@
 # Usage (from anywhere):
 #   powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 #
-# To release an UPDATE: bump "version" in apps/desktop/package.json (and apps/server/pyproject
-# + root package.json to keep them in sync), re-run this, then upload the three release files
-# (Setup .exe, latest.yml, .blockmap) to your update feed URL.
+# Updates are built and drafted by GitHub, not by hand: see "Releasing an update" in docs/GUIDE.md.
 
 $ErrorActionPreference = "Stop"
 $root   = Split-Path -Parent $PSScriptRoot

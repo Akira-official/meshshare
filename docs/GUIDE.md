@@ -208,8 +208,9 @@ Everything below is **built and working**. The backend is covered by an automate
 - Auto-reconnecting, cookie-authenticated.
 
 ### Auto-update
-- The desktop app checks a release feed **only when the server PC has internet**, shows an
-  **"Update available"** banner, and lets you download & install. Offline → it silently skips.
+- The desktop app checks this project's GitHub Releases **only when the server PC has internet**, shows an
+  **"Update available"** banner, and lets you download & install. Installing restarts the server, so people are cut off briefly.
+  Offline → it silently skips. Versions before 0.6.1 can't do this: install 0.6.1 or later by hand once.
 - This is the single sanctioned online feature; **no user data ever travels over the internet**.
 
 ### Hardening (throughout)
@@ -382,7 +383,7 @@ pnpm --filter=@meshshare/desktop run package
 **Output:**
 
 ```
-apps\desktop\release\Mesh Share-Setup-<version>.exe
+apps\desktop\release\Mesh-Share-Setup-<version>.exe
 ```
 
 Double-click that `.exe` on the server PC to install. It bundles the backend, so the server PC
@@ -390,9 +391,16 @@ does **not** need Python or Node installed — only the *build* machine does.
 
 > If step 2 says `pyinstaller not found`, run `uv sync --group dev` in `apps\server` first.
 
-**Before shipping:** set your real update feed URL in
-[`apps/desktop/electron-builder.yml`](../apps/desktop/electron-builder.yml) (`publish.url`) — it
-currently points at a test server on this PC (`127.0.0.1:8123`).
+### Releasing an update
+
+1. Set the new version in `package.json`, `apps/desktop/package.json`, `apps/server/pyproject.toml` and
+   `apps/server/app/__init__.py`, then run `uv lock` in `apps/server`.
+2. Write what changed in `docs/releases/v<version>.md`.
+3. Push to `main`. Once the checks pass, GitHub builds the installer and creates a **draft** release.
+4. Publish the draft. Installed copies offer the update within about 6 hours, or shortly after a restart.
+
+Pushing again before you publish replaces the draft. If you fork Mesh Share, set your own repository
+under `publish` in [`apps/desktop/electron-builder.yml`](../apps/desktop/electron-builder.yml).
 
 ---
 

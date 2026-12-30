@@ -28,7 +28,7 @@ export function UpdateBanner() {
         {state.phase === "available" && (
           <>
             <span className="flex-1">
-              <span className="font-medium">Update available</span>
+              <span className="font-medium">{state.error ? "Download failed" : "Update available"}</span>
               {state.availableVersion && (
                 <span className="text-muted-foreground"> Version {state.availableVersion} is ready to download.</span>
               )}
@@ -37,7 +37,7 @@ export function UpdateBanner() {
               onClick={() => void bridge.downloadUpdate()}
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground transition hover:opacity-90"
             >
-              <Download className="h-3.5 w-3.5" /> Download
+              <Download className="h-3.5 w-3.5" /> {state.error ? "Try again" : "Download"}
             </button>
           </>
         )}

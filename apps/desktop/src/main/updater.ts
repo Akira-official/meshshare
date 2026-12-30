@@ -89,6 +89,9 @@ export class UpdaterService extends EventEmitter {
   }
 
   async checkForUpdates(): Promise<UpdateState> {
+    // A new check would replace the download progress or the "Restart & install" button.
+    if (this.state.phase === "downloading" || this.state.phase === "downloaded") return this.state;
+
     const online = await this.isOnline();
     this.patch({ online });
 
@@ -135,7 +138,14 @@ export class UpdaterService extends EventEmitter {
       this.patch({ phase: "downloaded", progress: null });
       return;
     }
-    await autoUpdater.downloadUpdate();
+    this.patch({ phase: "downloading", progress: null, error: null });
+    try {
+      await autoUpdater.downloadUpdate();
+    } catch (err) {
+      // Keep offering the update, so a dropped connection can be retried from the banner.
+      const error = err instanceof Error ? err.message : String(err);
+      this.patch({ phase: "available", progress: null, error });
+    }
   }
 
   quitAndInstall(): void {
@@ -144,7 +154,8 @@ export class UpdaterService extends EventEmitter {
       app.quit();
       return;
     }
-    autoUpdater.quitAndInstall();
+    // Install without the setup wizard, then start the app again so the server comes back.
+    autoUpdater.quitAndInstall(true, true);
   }
 
   dispose(): void {
